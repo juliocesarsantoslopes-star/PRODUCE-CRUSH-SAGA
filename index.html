@@ -66,6 +66,10 @@ input{width:100%;font-size:1.1rem;padding:12px;border-radius:12px;border:3px sol
 #modal .card{font-size:1.1rem}
 #modal h2{margin:0 0 8px;font-size:1.6rem}
 .big{font-size:4rem}
+.hint{font-size:.75rem;font-weight:700;margin-bottom:6px;text-align:center;max-width:420px}
+.sp{background:radial-gradient(circle,#fff6a8 0%,rgba(255,200,0,.55) 55%,transparent 72%);animation:glow .9s infinite alternate;position:relative}
+.sp:after{content:"✨";position:absolute;top:-2px;right:0;font-size:.38em}
+@keyframes glow{to{transform:scale(1.12);filter:drop-shadow(0 0 6px #ffc400)}}
 </style>
 </head>
 <body>
@@ -99,6 +103,7 @@ input{width:100%;font-size:1.1rem;padding:12px;border-radius:12px;border:3px sol
     <div class="mv">Jogadas<b id="mv">0</b></div>
   </div>
   <div id="goals"></div>
+  <div class="hint">✨ Toque no item brilhante: elimina todos os iguais! Junte 4 ou mais para criar outro.</div>
   <div id="board"></div>
 </section>
 
@@ -168,20 +173,23 @@ function fillBoard(){
     B=[];
     for(let r=0;r<N;r++){B[r]=[];for(let c=0;c<N;c++){let v;do{v=rnd()}while((c>1&&B[r][c-1]===v&&B[r][c-2]===v)||(r>1&&B[r-1][c]===v&&B[r-2][c]===v));B[r][c]=v}}
   }while(!hasMove());
+  placeSpecial();
 }
-function fm(){const s=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=B[r][c];if(v==null)continue;
-  if(c<N-2&&B[r][c+1]===v&&B[r][c+2]===v){s.add(r*N+c);s.add(r*N+c+1);s.add(r*N+c+2)}
-  if(r<N-2&&B[r+1][c]===v&&B[r+2][c]===v){s.add(r*N+c);s.add((r+1)*N+c);s.add((r+2)*N+c)}}return s}
+const ty=v=>v==null?null:v>=100?v-100:v;
+function placeSpecial(){const c=[];for(let r=0;r<N;r++)for(let q=0;q<N;q++)if(B[r][q]===Lv.s)c.push([r,q]);if(c.length){const[r,q]=c[Math.random()*c.length|0];B[r][q]=100+Lv.s}}
+function fm(){const s=new Set();for(let r=0;r<N;r++)for(let c=0;c<N;c++){const v=ty(B[r][c]);if(v==null)continue;
+  if(c<N-2&&ty(B[r][c+1])===v&&ty(B[r][c+2])===v){s.add(r*N+c);s.add(r*N+c+1);s.add(r*N+c+2)}
+  if(r<N-2&&ty(B[r+1][c])===v&&ty(B[r+2][c])===v){s.add(r*N+c);s.add((r+1)*N+c);s.add((r+2)*N+c)}}return s}
 function swp(a,b){const r1=a/N|0,c1=a%N,r2=b/N|0,c2=b%N;[B[r1][c1],B[r2][c2]]=[B[r2][c2],B[r1][c1]]}
 function hasMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;for(const o of [1,N]){if(o===1&&c===N-1)continue;if(o===N&&r===N-1)continue;swp(k,k+o);const ok=fm().size>0;swp(k,k+o);if(ok)return true}}return false}
 function startLevel(i){
-  S.cur=i;Lv=L[i];moves=Lv.m;need=Object.assign({},Lv.g);score=0;sel=null;busy=false;clr=new Set();fallSet=new Set();
+  S.cur=i;Lv=L[i];Lv.s=+Object.keys(Lv.g)[0];moves=Lv.m;need=Object.assign({},Lv.g);score=0;sel=null;busy=false;clr=new Set();fallSet=new Set();
   fillBoard();show('game');$('dish').textContent=Lv.d+' '+Lv.n;hud();render();
 }
-function hud(){$('mv').textContent=moves;$('goals').innerHTML=Object.keys(Lv.g).map(k=>`<span class="chip">${T[k]} ${need[k]>0?need[k]:'✔'}</span>`).join('')}
+function hud(){$('mv').textContent=moves;$('goals').innerHTML=Object.keys(Lv.g).map(k=>`<span class="chip">${T[k]} ${need[k]>0?need[k]:'✔'}</span>`).join('')+`<span class="chip" style="background:#fff3b0">✨${T[Lv.s]}</span>`}
 function render(){
   let h='';
-  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;h+=`<div class="cell${sel===k?' sel':''}${clr.has(k)?' clr':''}${fallSet.has(k)?' fall':''}" data-k="${k}">${T[B[r][c]]}</div>`}
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;h+=`<div class="cell${sel===k?' sel':''}${clr.has(k)?' clr':''}${fallSet.has(k)?' fall':''}${B[r][c]>=100?' sp':''}" data-k="${k}">${T[ty(B[r][c])]}</div>`}
   $('board').innerHTML=h;fallSet=new Set();
 }
 function gravity(){
@@ -189,23 +197,36 @@ function gravity(){
     for(let r=N-1;r>=0;r--)if(B[r][c]!=null){if(w!==r){B[w][c]=B[r][c];B[r][c]=null;fallSet.add(w*N+c)}w--}
     for(let r=w;r>=0;r--){B[r][c]=rnd();fallSet.add(r*N+c)}}
 }
-async function resolve(){
+async function resolve(force,spawn){
   let combo=0;
   for(;;){
-    const m=fm();if(!m.size)break;combo++;
-    m.forEach(k=>{const v=B[k/N|0][k%N];if(need[v]>0)need[v]--;score+=10*combo});
+    const m=force||fm();force=null;if(!m.size)break;combo++;
+    const n0=m.size;
+    [...m].forEach(k=>{if(B[k/N|0][k%N]>=100){const t=ty(B[k/N|0][k%N]);for(let i=0;i<N*N;i++)if(ty(B[i/N|0][i%N])===t)m.add(i)}});
+    const keep=(combo===1&&spawn&&n0>=4)?spawn.find(k=>m.has(k)):undefined;
+    m.forEach(k=>{const v=ty(B[k/N|0][k%N]);if(need[v]>0)need[v]--;score+=10*combo});
     clr=m;render();await sleep(260);
-    m.forEach(k=>B[k/N|0][k%N]=null);clr=new Set();gravity();render();hud();await sleep(330);
+    m.forEach(k=>B[k/N|0][k%N]=null);
+    if(keep!==undefined)B[keep/N|0][keep%N]=100+Lv.s;
+    clr=new Set();gravity();render();hud();await sleep(330);
   }
 }
 async function trySwap(a,b){
   busy=true;swp(a,b);render();await sleep(160);
   if(!fm().size){swp(a,b);render();await sleep(160);busy=false;return}
-  moves--;hud();await resolve();
-  if(Object.keys(Lv.g).every(k=>need[k]<=0)){return win()}
-  if(moves<=0){return lose()}
+  moves--;hud();await resolve(null,[a,b]);
+  endCheck();
+}
+function endCheck(){
+  if(Object.keys(Lv.g).every(k=>need[k]<=0))return win();
+  if(moves<=0)return lose();
   if(!hasMove()){fillBoard();render()}
   busy=false;
+}
+async function activate(k){
+  busy=true;moves--;hud();const t=ty(B[k/N|0][k%N]),m=new Set();
+  for(let i=0;i<N*N;i++)if(ty(B[i/N|0][i%N])===t)m.add(i);
+  await resolve(m);endCheck();
 }
 const adj=(a,b)=>Math.abs((a/N|0)-(b/N|0))+Math.abs(a%N-b%N)===1;
 const bd=$('board');
@@ -220,6 +241,7 @@ bd.addEventListener('pointermove',e=>{
 bd.addEventListener('pointerup',()=>{
   if(!start||busy){start=null;return}
   const k=start.k;start=null;
+  if(B[k/N|0][k%N]>=100&&sel==null){activate(k);return}
   if(sel==null){sel=k;render()}
   else if(sel===k){sel=null;render()}
   else if(adj(sel,k)){const a=sel;sel=null;trySwap(a,k)}
