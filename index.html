@@ -118,7 +118,17 @@ input{width:100%;font-size:1.1rem;padding:12px;border-radius:12px;border:3px sol
 <div id="modal"><div class="card" id="mc"></div></div>
 
 <script>
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!had)return;
+    if($('game').classList.contains('on'))window.__upd=true;else location.reload();
+  });
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    r.update();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()});
+  }).catch(()=>{}));
+}
 
 const T=['🍎','🥕','🍋','🥦','🍇','🫐','🍅','🌽','🍆'];
 const L=[
@@ -159,6 +169,7 @@ $('play').onclick=()=>{
 const px=i=>40+i*130;
 let follow;
 function goMap(from,to){
+  if(window.__upd){location.reload();return}
   clearInterval(follow);
   $('modal').classList.remove('on');
   show('map');
