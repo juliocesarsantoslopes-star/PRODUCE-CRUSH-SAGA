@@ -221,7 +221,7 @@ function swp(a,b){const r1=a/N|0,c1=a%N,r2=b/N|0,c2=b%N;[B[r1][c1],B[r2][c2]]=[B
 function hasMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;for(const o of [1,N]){if(o===1&&c===N-1)continue;if(o===N&&r===N-1)continue;swp(k,k+o);const ok=fm().size>0;swp(k,k+o);if(ok)return true}}return false}
 function startLevel(i){
   S.cur=i;Lv=L[i];Lv.s=+Object.keys(Lv.g)[0];plate(i);moves=Lv.m;need=Object.assign({},Lv.g);score=0;sel=null;busy=false;clr=new Set();fallSet=new Set();
-  fillBoard();show('game');$('dish').innerHTML=Lv.d+' '+Lv.n+'<br><small>'+DIF(i)+'</small>';hud();render();
+  fillBoard();show('game');$('dish').innerHTML='<b style="font-size:1.25rem;color:#e53935">Prato '+(i+1)+'</b><br>'+Lv.d+' '+Lv.n+'<br><small>'+DIF(i)+'</small>';hud();render();
 }
 function plate(i){
   const im=$('pimg'),pe=$('pe');
