@@ -130,20 +130,31 @@ if('serviceWorker' in navigator){
   }).catch(()=>{}));
 }
 
-const T=['🍎','🥕','🍋','🥦','🍇','🫐','🍅','🌽','🍆'];
+const T=['🍎','🥕','🍋','🥦','🍇','🫐','🍅','🌽','🍆','🍌','🍓','🥒'];
 const L=[
- {n:'Salada de Frutas',d:'🥗',t:[0,2,4,5],g:{0:10,2:8},m:25},
- {n:'Suco Verde',d:'🥤',t:[3,2,0,4],g:{3:12,2:10},m:24},
- {n:'Sopa de Legumes',d:'🍲',t:[1,3,7,0,2],g:{1:13,3:12},m:23},
- {n:'Espaguete ao Molho',d:'🍝',t:[6,2,3,0,7],g:{6:18,3:15},m:21},
- {n:'Pizza Margherita',d:'🍕',t:[6,3,2,1,4,5],g:{6:16,3:14,1:10},m:21},
- {n:'Pamonha Caseira',d:'🫔',t:[7,1,6,0,4,5],g:{7:18,1:14},m:21},
- {n:'Torta de Frutas',d:'🥧',t:[0,5,4,2,1,6],g:{5:16,4:16,2:10},m:21},
- {n:'Tacos Coloridos',d:'🌮',t:[6,3,7,1,2,0,8],g:{6:20,7:16,3:14},m:21},
- {n:'Ratatouille',d:'🍛',t:[8,6,1,3,2,7,0],g:{8:22,6:18,1:16},m:21},
- {n:'Banquete Final',d:'🍽️',t:[0,1,3,4,6,8,7],g:{0:18,3:18,4:18,8:14},m:24}
+ {n:'Salada de Frutas',d:'🥗',t:[0,2,4,5],g:{0:10,2:8},m:30},
+ {n:'Suco Verde',d:'🥤',t:[3,2,0,4],g:{3:12,2:10},m:30},
+ {n:'Vitamina Tropical',d:'🥛',t:[9,10,2,5],g:{9:12,10:10},m:30},
+ {n:'Sopa de Legumes',d:'🍲',t:[1,3,7,0],g:{1:12,3:12},m:30},
+ {n:'Omelete Colorido',d:'🍳',t:[0,2,3,4,5],g:{0:12,3:12},m:30},
+ {n:'Sanduíche Natural',d:'🥪',t:[9,2,10,4,5],g:{9:14,10:12},m:30},
+ {n:'Panqueca de Banana',d:'🥞',t:[1,3,9,7,0],g:{9:14,1:12},m:30},
+ {n:'Espaguete ao Molho',d:'🍝',t:[6,2,3,0,7],g:{6:18,3:15},m:25},
+ {n:'Pizza Margherita',d:'🍕',t:[6,3,2,1,4,5],g:{6:16,3:14,1:10},m:25},
+ {n:'Pamonha Caseira',d:'🫔',t:[7,1,6,0,4,5],g:{7:18,1:14},m:25},
+ {n:'Torta de Frutas',d:'🥧',t:[0,5,4,2,1,6],g:{5:16,4:16,2:10},m:25},
+ {n:'Tacos Coloridos',d:'🌮',t:[6,3,7,1,2,0],g:{6:16,7:14,3:12},m:25},
+ {n:'Tacacá',d:'🍜',t:[11,6,1,3,2,7],g:{11:18,6:14,1:12},m:25},
+ {n:'Ratatouille',d:'🍛',t:[8,6,1,3,2,7],g:{8:18,6:16,1:12},m:25},
+ {n:'Hambúrguer Vegano',d:'🍔',t:[0,9,10,3,6,7,1],g:{0:16,6:14,3:12},m:23},
+ {n:'Sushi de Frutas',d:'🍣',t:[10,9,4,5,2,11,3],g:{10:16,4:14,11:12},m:23},
+ {n:'Curry de Legumes',d:'🥘',t:[8,6,1,3,2,7,11],g:{8:18,6:16,1:14},m:23},
+ {n:'Paella Vegetal',d:'🥘',t:[6,7,1,3,11,0,2],g:{6:18,7:16,3:14},m:23},
+ {n:'Bolo de Cenoura',d:'🎂',t:[1,9,0,4,5,2,10],g:{1:18,0:16,4:14},m:23},
+ {n:'Sorvete Tropical',d:'🍨',t:[10,9,2,5,4,0,3],g:{10:18,9:16,5:14},m:23},
+ {n:'Banquete Final',d:'🍽️',t:[0,1,3,4,6,8,10],g:{0:15,3:15,4:15,8:12},m:23}
 ];
-const DIF=i=>i<3?'Fácil':i<7?'Difícil':'Muito difícil';
+const DIF=i=>i<7?'Fácil':i<14?'Difícil':'Muito difícil';
 const N=8,$=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S={name:'',g:'',lv:1,cur:0};
 try{const s=JSON.parse(localStorage.getItem('pcs'));if(s&&s.name)S=Object.assign(S,s)}catch(e){}
@@ -175,9 +186,9 @@ function goMap(from,to){
   show('map');
   $('hi').textContent='Olá, '+S.name+'! Cidade dos Sabores';
   let h='<div class="road"></div>';
-  for(let i=0;i<10;i++)h+=`<div class="house ${i>=S.lv?'lock':''}" id="h${i}" style="left:${px(i)}px" onclick="pick(${i})"><div class="hn">${i+1}</div><div class="hs">🏠</div><div class="hd">${L[i].d}</div></div>`;
+  for(let i=0;i<L.length;i++)h+=`<div class="house ${i>=S.lv?'lock':''}" id="h${i}" style="left:${px(i)}px" onclick="pick(${i})"><div class="hn">${i+1}</div><div class="hs">🏠</div><div class="hd">${L[i].d}</div></div>`;
   h+=`<div class="chef" id="chef" style="left:${px(from)+27}px">${chefE()}</div>`;
-  $('in').style.width=(px(10)+40)+'px';$('in').innerHTML=h;
+  $('in').style.width=(px(L.length)+40)+'px';$('in').innerHTML=h;
   const st=$('street'),ch=$('chef'),en=$('enter');
   const cen=()=>{st.scrollLeft=ch.offsetLeft-st.clientWidth/2+30};
   cen();
@@ -284,12 +295,12 @@ bd.addEventListener('pointercancel',()=>{start=null});
 
 function modal(h){$('mc').innerHTML=h;$('modal').classList.add('on')}
 function win(){
-  const last=S.cur>=9;
+  const last=S.cur>=L.length-1;
   if(!last&&S.lv<S.cur+2)S.lv=S.cur+2;
-  if(last)S.lv=10;
+  if(last)S.lv=L.length;
   save();
   toast(Lv.d+' Parabéns '+S.name+'! '+(last?'Você completou todos os pratos!':'Vamos para o próximo prato!'),3000);
-  setTimeout(()=>last?goMap(9,9):goMap(S.cur,S.cur+1),3000);
+  setTimeout(()=>last?goMap(L.length-1,L.length-1):goMap(S.cur,S.cur+1),3000);
 }
 function lose(){
   modal(`<div class="big">😅</div><h2>Acabaram as jogadas</h2><div>O prato queimou. Vamos tentar de novo?</div><button class="btn" onclick="$('modal').classList.remove('on');startLevel(S.cur)">Tentar de novo</button><button class="btn s" onclick="goMap(S.cur,S.cur)">Mapa</button>`);
