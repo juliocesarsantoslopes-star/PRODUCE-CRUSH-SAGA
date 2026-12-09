@@ -93,6 +93,10 @@ input{width:100%;font-size:1.1rem;padding:12px;border-radius:12px;border:3px sol
     </div>
     <button class="btn" id="play">Jogar ▶</button>
   </div>
+  <div id="ck" style="display:none;margin-top:12px;max-width:380px;background:#fff8e7;border-radius:16px;padding:10px 14px;font-size:.78rem;text-align:center;box-shadow:0 3px 0 #e0c98f">
+    Usamos estatísticas anônimas de uso (Google Analytics) para melhorar o jogo. Seu nome não é enviado.
+    <div style="margin-top:6px"><button class="btn s" style="font-size:.85rem;padding:6px 16px;margin:2px" id="ckY">Aceitar</button><button class="btn" style="font-size:.85rem;padding:6px 16px;margin:2px" id="ckN">Recusar</button></div>
+  </div>
   <div class="foot">Feito por JCL Soft Tech</div>
 </section>
 
@@ -162,6 +166,27 @@ const save=()=>{try{localStorage.setItem('pcs',JSON.stringify(S))}catch(e){}};
 const chefE=()=>S.g==='f'?'👩‍🍳':'👨‍🍳';
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
 
+// ---- Google Analytics (cole abaixo o seu ID de métricas, que começa com G-)
+const GA_ID='G-J3R9QMEDEP';
+let gaOn=false;
+const gaValid=/^G-[A-Z0-9]{6,}$/.test(GA_ID)&&GA_ID!=='G-XXXXXXXXXX';
+function loadGA(){
+  if(gaOn||!gaValid)return;gaOn=true;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true});
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);
+}
+function ev(n,p){if(gaOn&&window.gtag)gtag('event',n,p||{})}
+(function(){
+  if(!gaValid)return;
+  let c=null;try{c=localStorage.getItem('pcs_ga')}catch(e){}
+  if(c==='1')loadGA();
+  else if(c===null){
+    $('ck').style.display='';
+    const done=v=>{try{localStorage.setItem('pcs_ga',v)}catch(e){}$('ck').style.display='none';if(v==='1')loadGA()};
+    $('ckY').onclick=()=>done('1');$('ckN').onclick=()=>done('0');
+  }
+})();
 // ---- abertura
 $('nm').value=S.name;
 document.querySelectorAll('.g').forEach(b=>{
@@ -173,7 +198,7 @@ function toast(m,ms=2500){const t=$('toast');t.textContent=m;t.classList.add('on
 $('play').onclick=()=>{
   const n=$('nm').value.trim();
   if(!n||!S.g){toast('Digite seu nome e sexo.');return}
-  S.name=n;save();goMap(S.cur,S.cur);
+  S.name=n;save();ev('game_start');goMap(S.cur,S.cur);
 };
 
 // ---- mapa da cidade
@@ -221,7 +246,7 @@ function swp(a,b){const r1=a/N|0,c1=a%N,r2=b/N|0,c2=b%N;[B[r1][c1],B[r2][c2]]=[B
 function hasMove(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r*N+c;for(const o of [1,N]){if(o===1&&c===N-1)continue;if(o===N&&r===N-1)continue;swp(k,k+o);const ok=fm().size>0;swp(k,k+o);if(ok)return true}}return false}
 function startLevel(i){
   S.cur=i;Lv=L[i];Lv.s=+Object.keys(Lv.g)[0];plate(i);moves=Lv.m;need=Object.assign({},Lv.g);score=0;sel=null;busy=false;clr=new Set();fallSet=new Set();
-  fillBoard();show('game');$('dish').innerHTML='<b style="font-size:1.25rem;color:#e53935">Prato '+(i+1)+'</b><br>'+Lv.d+' '+Lv.n+'<br><small>'+DIF(i)+'</small>';hud();render();
+  ev('level_start',{level:i+1,difficulty:DIF(i)});fillBoard();show('game');$('dish').innerHTML='<b style="font-size:1.25rem;color:#e53935">Prato '+(i+1)+'</b><br>'+Lv.d+' '+Lv.n+'<br><small>'+DIF(i)+'</small>';hud();render();
 }
 function plate(i){
   const im=$('pimg'),pe=$('pe');
@@ -299,10 +324,12 @@ function win(){
   if(!last&&S.lv<S.cur+2)S.lv=S.cur+2;
   if(last)S.lv=L.length;
   save();
+  ev('level_complete',{level:S.cur+1});
   toast(Lv.d+' Parabéns '+S.name+'! '+(last?'Você completou todos os pratos!':'Vamos para o próximo prato!'),3000);
   setTimeout(()=>last?goMap(L.length-1,L.length-1):goMap(S.cur,S.cur+1),3000);
 }
 function lose(){
+  ev('level_fail',{level:S.cur+1});
   modal(`<div class="big">😅</div><h2>Acabaram as jogadas</h2><div>O prato queimou. Vamos tentar de novo?</div><button class="btn" onclick="$('modal').classList.remove('on');startLevel(S.cur)">Tentar de novo</button><button class="btn s" onclick="goMap(S.cur,S.cur)">Mapa</button>`);
 }
 </script>
