@@ -140,9 +140,12 @@ const L=[
  {n:'Suco Verde',d:'🥤',t:[3,2,0,4],g:{3:12,2:10},m:30},
  {n:'Vitamina Tropical',d:'🥛',t:[9,10,2,5],g:{9:12,10:10},m:30},
  {n:'Sopa de Legumes',d:'🍲',t:[1,3,7,0],g:{1:12,3:12},m:30},
- {n:'Omelete Colorido',d:'🍳',t:[0,2,3,4,5],g:{0:12,3:12},m:30},
+ {n:'Omelete Colorido',d:'🍳',t:[0,2,3,4],g:{0:12,3:12},m:30},
  {n:'Sanduíche Natural',d:'🥪',t:[9,2,10,4,5],g:{9:14,10:12},m:30},
  {n:'Panqueca de Banana',d:'🥞',t:[1,3,9,7,0],g:{9:14,1:12},m:30},
+ {n:'Wrap de Legumes',d:'🌯',t:[6,3,7,1,2],g:{6:14,3:14},m:30},
+ {n:'Mingau de Milho',d:'🥣',t:[7,0,11,1,9],g:{7:14,11:14},m:30},
+ {n:'Torta Salgada',d:'🥧',t:[10,4,3,6,2],g:{10:15,3:14},m:30},
  {n:'Espaguete ao Molho',d:'🍝',t:[6,2,3,0,7],g:{6:18,3:15},m:25},
  {n:'Pizza Margherita',d:'🍕',t:[6,3,2,1,4,5],g:{6:16,3:14,1:10},m:25},
  {n:'Pamonha Caseira',d:'🫔',t:[7,1,6,0,4,5],g:{7:18,1:14},m:25},
@@ -150,19 +153,25 @@ const L=[
  {n:'Tacos Coloridos',d:'🌮',t:[6,3,7,1,2,0],g:{6:16,7:14,3:12},m:25},
  {n:'Tacacá',d:'🍜',t:[11,6,1,3,2,7],g:{11:18,6:14,1:12},m:25},
  {n:'Ratatouille',d:'🍛',t:[8,6,1,3,2,7],g:{8:18,6:16,1:12},m:25},
+ {n:'Risoto de Legumes',d:'🍚',t:[6,7,11,1,9,3],g:{6:18,11:16,7:12},m:25},
+ {n:'Lasanha Vegetariana',d:'🍝',t:[10,9,4,5,2,0],g:{10:18,9:16,4:12},m:25},
  {n:'Hambúrguer Vegano',d:'🍔',t:[0,9,10,3,6,7,1],g:{0:16,6:14,3:12},m:23},
  {n:'Sushi de Frutas',d:'🍣',t:[10,9,4,5,2,11,3],g:{10:16,4:14,11:12},m:23},
  {n:'Curry de Legumes',d:'🥘',t:[8,6,1,3,2,7,11],g:{8:18,6:16,1:14},m:23},
  {n:'Paella Vegetal',d:'🥘',t:[6,7,1,3,11,0,2],g:{6:18,7:16,3:14},m:23},
  {n:'Bolo de Cenoura',d:'🎂',t:[1,9,0,4,5,2,10],g:{1:18,0:16,4:14},m:23},
  {n:'Sorvete Tropical',d:'🍨',t:[10,9,2,5,4,0,3],g:{10:18,9:16,5:14},m:23},
+ {n:'Feijoada Vegana',d:'🍲',t:[8,11,6,7,1,9,4],g:{8:18,11:16,6:14},m:23},
+ {n:'Festival de Sabores',d:'🎉',t:[0,3,4,6,10,8,5],g:{0:16,4:16,10:16},m:23},
  {n:'Banquete Final',d:'🍽️',t:[0,1,3,4,6,8,10],g:{0:15,3:15,4:15,8:12},m:23}
 ];
-const DIF=i=>i<7?'Fácil':i<14?'Difícil':'Muito difícil';
+const DIF=i=>i<10?'Fácil':i<19?'Difícil':'Muito difícil';
 const N=8,$=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S={name:'',g:'',lv:1,cur:0};
 try{const s=JSON.parse(localStorage.getItem('pcs'));if(s&&s.name)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('pcs',JSON.stringify(S))}catch(e){}};
+// migração: quem já tinha chegado à fase 21 libera a 22 em diante, sem voltar ao início
+if(!S.v){if(S.lv>=21)S.lv=22;S.v=2;save()}
 const chefE=()=>S.g==='f'?'👩‍🍳':'👨‍🍳';
 function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
 
